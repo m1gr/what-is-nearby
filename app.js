@@ -85,7 +85,6 @@ function readActiveWalk(area) {
       return {
         stops: saved.stops,
         minutes: saved.minutes,
-        title: typeof saved.title === 'string' && saved.title.length <= 100 ? saved.title : undefined,
         lastStop: saved.stops.includes(saved.lastStop) ? saved.lastStop : undefined,
       };
     }
@@ -261,8 +260,12 @@ function admissionLabel(place) {
   return 'Условия уточнить';
 }
 
+function walkTitle(first, last) {
+  return 'От ' + first.routeName + ' до ' + last.routeName;
+}
+
 function createWalkOption(walk, cover) {
-  const { title } = walk;
+  const title = walkTitle(walk.stops[0], walk.stops.at(-1));
   const item = elements['walk-option-template'].content.firstElementChild.cloneNode(true);
   const preview = item.querySelector('.option-preview');
   const previewText = item.querySelector('.option-preview-text');
@@ -345,29 +348,11 @@ function renderPlanner() {
   }
   elements['planner-status'].textContent = status;
   elements['planner-status'].hidden = !status;
-  const times = walks.map(walk => walk.minutes);
-  const shortest = Math.min(...times);
-  const longest = Math.max(...times);
-  const usedTitles = new Set();
   const usedCovers = new Set();
   const cards = walks.map(walk => {
-    const river = walk.stops.find(place => place.id === 'floating-bridge');
-    const museumWalk = walk.stops.every(place => place.category.toLowerCase().includes('музей'));
-    const freshCovers = walk.stops.filter(place => place.photo && !usedCovers.has(place.id));
-    const titles = [
-      shortest < longest && walk.minutes === shortest ? 'Быстрая прогулка' : '',
-      river ? 'Прогулка к реке' : '',
-      museumWalk ? 'Музейная прогулка' : '',
-      ...freshCovers.map(place => place.name),
-      ...walk.stops.map(place => place.name),
-    ];
-    const title = titles.find(label => label && !usedTitles.has(label)) ?? district.plannedTitle;
-    usedTitles.add(title);
-    const highlightedPlace = walk.stops.find(place => place.name === title);
-    const cover = highlightedPlace || (title === 'Прогулка к реке' ? river : undefined)
-      || freshCovers[0] || walk.stops[0];
+    const cover = walk.stops.find(place => place.photo && !usedCovers.has(place.id)) ?? walk.stops[0];
     usedCovers.add(cover.id);
-    return createWalkOption({ ...walk, title }, cover);
+    return createWalkOption(walk, cover);
   });
   elements['walk-options'].replaceChildren(...cards);
   elements['planner-places'].hidden = !candidates.length;
@@ -377,7 +362,7 @@ function renderPlanner() {
 }
 
 function startWalk(walk) {
-  activeWalk = { stops: walk.stops.map(place => place.id), minutes: walk.minutes, title: walk.title };
+  activeWalk = { stops: walk.stops.map(place => place.id), minutes: walk.minutes };
   walksByDistrict.set(district.id, activeWalk);
   selected = walk.stops[0];
   if (freeOnly && walk.stops.some(place => place.free !== true)) setFreeOnly(false);
@@ -405,7 +390,7 @@ function render() {
   const done = stops.filter(id => visits.has(id)).length;
   const completed = done === stops.length;
   const walking = sidebarView === 'walk';
-  const title = activeWalk.title || (minutes ? district.plannedTitle : district.walkTitle);
+  const title = minutes ? walkTitle(placesById.get(stops[0]), placesById.get(stops.at(-1))) : district.walkTitle;
   elements['walk-title'].textContent = title;
   elements['session-title'].textContent = title;
   elements['walk-kicker'].textContent = minutes ? 'Подобранная прогулка · ≈ ' + minutes + ' мин' : 'Готовая прогулка';

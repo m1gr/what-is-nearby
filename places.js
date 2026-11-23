@@ -3,6 +3,7 @@ const sculptureGuide = 'https://um.mos.ru/upload/iblock/f6a/Moscov_Sculpture_Web
 const arbatPlaces = [
   {
     id: 'pushkin-monument', name: 'Пушкин и Гончарова', category: 'Памятник', year: '1999',
+    routeName: 'памятника Пушкину',
     photo: {
       alt: 'Бронзовые фигуры Пушкина и Натальи Гончаровой под колоннами',
       source: 'https://um.mos.ru/monuments/a-s-pushkin-i-n-n-goncharova/',
@@ -17,6 +18,7 @@ const arbatPlaces = [
   },
   {
     id: 'pushkin-apartment', name: 'Квартира Пушкина', category: 'Музей',
+    routeName: 'квартиры Пушкина',
     photo: {
       alt: 'Бирюзовый фасад мемориальной квартиры Пушкина на Арбате',
       source: 'https://commons.wikimedia.org/wiki/File:Arbat_pushkin_1.JPG',
@@ -31,6 +33,7 @@ const arbatPlaces = [
   },
   {
     id: 'okudzhava', name: 'Памятник Булату Окуджаве', category: 'Памятник', year: '2002',
+    routeName: 'памятника Окуджаве',
     photo: {
       alt: 'Памятник Окуджаве и арка у Плотникова переулка',
       source: 'https://commons.wikimedia.org/wiki/File:Arbat_District,_Moscow,_Russia_-_panoramio_(95).jpg',
@@ -45,6 +48,7 @@ const arbatPlaces = [
   },
   {
     id: 'melnikov', name: 'Дом Мельникова', category: 'Архитектура', year: '1927–1929',
+    routeName: 'дома Мельникова',
     photo: {
       alt: 'Фасад цилиндрического дома Мельникова с большим окном',
       source: 'https://commons.wikimedia.org/wiki/File:Melnikov_House_Krivoarbatskiy_lane_10_2016-04-12_2458.jpg',
@@ -59,6 +63,7 @@ const arbatPlaces = [
   },
   {
     id: 'tsoi', name: 'Стена Цоя', category: 'Стрит-арт', year: 'с 1990',
+    routeName: 'Стены Цоя',
     photo: {
       alt: 'Стена Цоя, покрытая надписями и рисунками',
       source: 'https://commons.wikimedia.org/wiki/File:Arbat_Tsoi_Wall_2010.jpg',
@@ -73,6 +78,7 @@ const arbatPlaces = [
   },
   {
     id: 'knights', name: 'Дом с рыцарями', category: 'Архитектура', year: '1914',
+    routeName: 'дома с рыцарями',
     photo: {
       alt: 'Угловой фасад Дома с рыцарями на Арбате',
       source: 'https://commons.wikimedia.org/wiki/File:Moscow,_Arbat_35_July_2008_06.jpg',
@@ -87,6 +93,7 @@ const arbatPlaces = [
   },
   {
     id: 'vakhtangov', name: 'Театр Вахтангова', category: 'Театр', year: 'с 1921',
+    routeName: 'Театра Вахтангова',
     photo: {
       alt: 'Здание театра Вахтангова со стороны Арбата',
       source: 'https://commons.wikimedia.org/wiki/File:Moscow_Vakhtangov_Theatre_asv2018-09_img1.jpg',
@@ -101,6 +108,7 @@ const arbatPlaces = [
   },
   {
     id: 'turandot', name: 'Фонтан «Принцесса Турандот»', category: 'Фонтан', year: '1997',
+    routeName: 'фонтана «Принцесса Турандот»',
     photo: {
       alt: 'Фонтан с позолоченной фигурой принцессы Турандот перед театром',
       source: 'https://commons.wikimedia.org/wiki/File:Arbat_District,_Moscow,_Russia_-_panoramio.jpg',
@@ -115,6 +123,7 @@ const arbatPlaces = [
   },
   {
     id: 'scriabin', name: 'Дом Скрябина', category: 'Музей',
+    routeName: 'дома Скрябина',
     photo: {
       alt: 'Фасад музея Скрябина в Большом Николопесковском переулке',
       source: 'https://commons.wikimedia.org/wiki/File:Skryabin_museum.JPG',
@@ -129,6 +138,7 @@ const arbatPlaces = [
   },
   {
     id: 'cinema', name: 'Кинотеатр «Художественный»', category: 'Кинотеатр', year: '1909',
+    routeName: 'кинотеатра «Художественный»',
     photo: {
       alt: 'Фасад кинотеатра «Художественный» с вечерней подсветкой',
       source: 'https://commons.wikimedia.org/wiki/File:Moscow_Arts_Cinema_asv2021-07_img4.jpg',
@@ -146,6 +156,7 @@ const arbatPlaces = [
 const kitayGorodPlaces = [
   {
     id: 'plevna-chapel', name: 'Памятник героям Плевны', category: 'Памятник', year: '1887',
+    routeName: 'памятника героям Плевны',
     photo: {
       alt: 'Чугунная часовня-памятник в Ильинском сквере',
       source: 'https://commons.wikimedia.org/wiki/File:Moscow_PlevnaChapel-Monument_011_7757.jpg',
@@ -160,6 +171,7 @@ const kitayGorodPlaces = [
   },
   {
     id: 'gostiny-dvor', name: 'Старый Гостиный двор', category: 'Архитектура', year: 'конец XVIII — начало XIX века',
+    routeName: 'Старого Гостиного двора',
     photo: {
       alt: 'Фасад Старого Гостиного двора с колоннами и надписью над окнами',
       source: 'https://commons.wikimedia.org/wiki/File:Old_Gostiny_Dvor_(Moscow)_facade.jpg',
@@ -174,6 +186,7 @@ const kitayGorodPlaces = [
   },
   {
     id: 'saint-basil', name: 'Храм Василия Блаженного', category: 'Храм-музей', year: '1555–1561',
+    routeName: 'храма Василия Блаженного',
     photo: {
       alt: 'Храм Василия Блаженного с разноцветными куполами',
       source: 'https://commons.wikimedia.org/wiki/File:St._Basil\'s_Cathedral,_Moscow,_Russia.jpg',
@@ -188,6 +201,7 @@ const kitayGorodPlaces = [
   },
   {
     id: 'romanov-chambers', name: 'Палаты бояр Романовых', category: 'Музей', year: 'XV–XVII века',
+    routeName: 'палат бояр Романовых',
     photo: {
       alt: 'Палаты бояр Романовых со стороны Варварки',
       source: 'https://commons.wikimedia.org/wiki/File:Moscow._Chambers_of_the_Romanov_boyars_P4162259_2750.jpg',
@@ -202,6 +216,7 @@ const kitayGorodPlaces = [
   },
   {
     id: 'glass-crust', name: 'Стеклянная кора', category: 'Амфитеатр', year: '2017',
+    routeName: 'Стеклянной коры',
     photo: {
       alt: 'Стеклянный навес над ступенями Большого амфитеатра',
       source: 'https://commons.wikimedia.org/wiki/File:Glass_Crust_in_Zaryadye_park,_Moscow,_Russia.jpg',
@@ -216,6 +231,7 @@ const kitayGorodPlaces = [
   },
   {
     id: 'floating-bridge', name: 'Парящий мост', category: 'Смотровая площадка', year: '2017',
+    routeName: 'Парящего моста',
     photo: {
       alt: 'Пешеходный настил Парящего моста со стеклянными ограждениями',
       source: 'https://commons.wikimedia.org/wiki/File:Moscow._Floating_bridge_in_Zaryadye_Park.jpg',
@@ -235,7 +251,6 @@ const districts = [
     id: 'arbat',
     name: 'Арбат',
     walkTitle: 'Старый Арбат',
-    plannedTitle: 'Прогулка по Арбату',
     starts: [
       { point: [55.74733, 37.58479], label: 'Западная часть Арбата' },
       { point: [55.75212, 37.60097], label: 'Восточная часть Арбата' },
@@ -256,7 +271,6 @@ const districts = [
     id: 'kitay-gorod',
     name: 'Китай-город и Зарядье',
     walkTitle: 'От Ильинки к Зарядью',
-    plannedTitle: 'Прогулка по Китай-городу',
     starts: [
       { point: [55.75628, 37.63118], label: 'Ильинский сквер' },
       { point: [55.75166, 37.62533], label: 'Вход в Зарядье с Москворецкой улицы' },
