@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Что рядом? — прогулки по Москве</title>
+  <link rel="stylesheet" href="styles.css?v=6">
+  <script src="places.js?v=5" defer></script>
+  <script src="walk-planner.js?v=5" defer></script>
+  <script src="app.js?v=5" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#sidebar">К местам и прогулкам</a>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-symbol" aria-hidden="true"><span class="brand-pin"></span></span>
+      <h1>Что рядом?</h1>
+    </div>
+    <span class="city" id="city-label">Москва · Арбат</span>
+  </header>
+  <noscript><p class="noscript-message">Включите JavaScript, чтобы открыть места, карту и подбор прогулки.</p></noscript>
+  <main class="workspace">
+    <section class="map-panel" id="map-panel" aria-label="Карта · Арбат">
+      <div class="map-header">
+        <div class="map-heading">
+          <h2>Карта</h2>
+          <p id="location-status" class="location-status" role="status">Старт · западная часть Арбата</p>
+        </div>
+        <div class="map-tools">
+          <button id="choose-district" class="primary" type="button" aria-haspopup="dialog">Выбрать район</button>
+          <button id="manual" type="button" aria-pressed="false" disabled>Поставить точку на карте</button>
+          <button id="locate" type="button">Моя геопозиция</button>
+        </div>
+      </div>
+      <p id="basemap-status" class="location-status" role="status" hidden></p>
+      <div id="map-preview" class="map-preview" hidden>
+        <div class="map-preview-label"><span>Предпросмотр</span><strong id="map-preview-title"></strong></div>
+        <button id="map-preview-start" class="primary" type="button">Начать прогулку</button>
+        <button id="map-preview-close" type="button" aria-label="Закрыть предпросмотр">×</button>
+      </div>
+      <div id="map" role="region" aria-label="Достопримечательности на карте"></div>
+    </section>
+    <aside class="sidebar" id="sidebar" aria-label="Прогулка и места" tabindex="-1">
+      <div class="sidebar-tabs" role="tablist" aria-label="Режим просмотра">
+        <button id="explore-tab" type="button" role="tab" aria-selected="true" aria-controls="explore-view">Места</button>
+        <button id="planner-tab" type="button" role="tab" aria-selected="false" aria-controls="planner-view" tabindex="-1">Подбор прогулки</button>
+        <button id="walk-tab" type="button" role="tab" aria-selected="false" aria-controls="walk-view" tabindex="-1">Моя прогулка</button>
+      </div>
+      <div id="explore-view" class="sidebar-view" role="tabpanel" aria-labelledby="explore-tab">
+        <section class="walk panel" aria-labelledby="walk-title">
+          <div class="walk-cover">
+            <img id="walk-cover-image" src="photos/arbat-cover.webp" alt="">
+            <div class="walk-cover-text"><p id="walk-kicker">Готовая прогулка</p><h2 id="walk-title" tabindex="-1">Старый Арбат</h2></div>
+          </div>
+          <div class="walk-body">
+            <p class="walk-state"><strong id="walk-status" role="status">0 из 3 мест</strong><span id="award" hidden>Прогулка завершена</span></p>
+            <progress id="walk-progress" max="3" value="0" aria-label="Прогресс прогулки"></progress>
+            <ol id="walk-stops" role="list"></ol>
+            <button id="open-walk" class="primary open-walk" type="button">Открыть прогулку</button>
+          </div>
+        </section>
+        <div id="explore-place-slot">
+          <section id="place-card" class="place-card panel" aria-labelledby="place-title">
+            <p id="walk-next-label" class="walk-next-label" hidden>Следующая остановка</p>
+            <p id="place-meta" class="metadata"></p>
+            <h2 id="place-title" tabindex="-1"></h2>
+            <p id="place-address" class="metadata"></p>
+            <figure id="place-photo" class="place-photo" hidden>
+              <img id="place-image" alt="" decoding="async">
+              <figcaption>
+                <details id="place-photo-credit" class="photo-credit">
+                  <summary>Об этом фото</summary>
+                  <a id="place-photo-source" target="_blank" rel="noopener"></a> ·
+                  <a id="place-photo-license" target="_blank" rel="noopener"></a> · версия для сайта (WebP)
+                </details>
+              </figcaption>
+            </figure>
+            <p id="place-description"></p>
+            <p id="place-entry" class="entry"></p>
+            <div class="card-actions">
+              <button id="visit" class="primary" type="button">Я здесь был</button>
+              <a id="place-source" target="_blank" rel="noopener">Источник</a>
+            </div>
+          </section>
+        </div>
+        <section class="panel nearby-panel" aria-labelledby="nearby-title">
+          <div class="nearby-header">
+            <h2 id="nearby-title">Места поблизости</h2>
+            <label class="filter"><input id="free-only" type="checkbox"> Бесплатно</label>
+          </div>
+          <p id="empty" class="metadata" hidden>В радиусе 1 км нет подходящих мест. Измените фильтр или выберите другой старт.</p>
+          <ul id="nearby-list" role="list"></ul>
+        </section>
+        <details id="cover-credit" class="photo-credit cover-credit">
+          <summary>Фото обложки</summary>
+          <a id="cover-photo-source" href="https://commons.wikimedia.org/wiki/File:Arbat_street.JPG" target="_blank" rel="noopener">Stas Lobov</a> ·
+          <a id="cover-photo-license" href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a> ·
+          версия для сайта (WebP)
+        </details>
+      </div>
+      <div id="planner-view" class="sidebar-view" role="tabpanel" aria-labelledby="planner-tab" hidden>
+        <section class="panel planner-panel" aria-labelledby="planner-title">
+          <h2 id="planner-title">Подбор прогулки</h2>
+          <div class="planner-fields">
+            <label for="walk-time">Сколько есть времени
+              <select id="walk-time">
+                <option value="15">15 минут</option>
+                <option value="30">30 минут</option>
+                <option value="45" selected>45 минут</option>
+                <option value="60">1 час</option>
+                <option value="90">1 час 30 минут</option>
+                <option value="120">2 часа</option>
+                <option value="180">3 часа</option>
+              </select>
+            </label>
+            <label for="walk-admission">Условия входа
+              <select id="walk-admission">
+                <option value="any">Любые</option>
+                <option value="free">Только бесплатные</option>
+                <option value="paid">Только платные</option>
+              </select>
+            </label>
+          </div>
+          <p class="metadata">Время на дорогу и осмотр приблизительное. Часы работы и сеансы уточняйте по ссылкам в карточках.</p>
+        </section>
+        <section class="panel planner-panel" aria-labelledby="walk-options-title">
+          <h2 id="walk-options-title">Варианты прогулки</h2>
+          <p id="planner-status" class="metadata" role="status"></p>
+          <ul id="walk-options" class="walk-options" role="list"></ul>
+        </section>
+        <section id="planner-places" class="panel planner-panel" aria-labelledby="planner-places-title" hidden>
+          <h2 id="planner-places-title">Подходящие места</h2>
+          <ul id="planner-place-list" class="planner-place-list" role="list"></ul>
+        </section>
+      </div>
+      <div id="walk-view" class="sidebar-view" role="tabpanel" aria-labelledby="walk-tab" hidden>
+        <section class="panel walk-session" aria-labelledby="session-title">
+          <h2 id="session-title" tabindex="-1"></h2>
+          <p class="walk-state"><strong id="session-status" role="status"></strong></p>
+          <progress id="session-progress" max="3" value="0" aria-label="Прогресс текущей прогулки"></progress>
+          <div id="session-complete" class="walk-complete" hidden>
+            <strong>Прогулка завершена</strong>
+            <button id="another-walk" type="button">Подобрать другую</button>
+          </div>
+        </section>
+        <div id="walk-place-slot"></div>
+        <details class="panel session-stops">
+          <summary>Все остановки</summary>
+          <ol id="session-stops" role="list"></ol>
+        </details>
+      </div>
+    </aside>
+  </main>
+  <template id="walk-option-template">
+    <li class="walk-option">
+      <button class="option-preview" type="button" aria-pressed="false" aria-controls="map">
+        <img class="option-image" alt="" loading="lazy" decoding="async">
+        <span class="option-info">
+          <strong class="option-title"></strong>
+          <span class="option-meta"></span>
+          <span class="option-admission"></span>
+          <span class="option-preview-text">Показать на карте</span>
+        </span>
+      </button>
+      <details class="option-stops">
+        <summary>Все остановки</summary>
+        <ol></ol>
+        <p class="photo-credit option-credit">Фото · <a class="option-credit-source" target="_blank" rel="noopener"></a> · <a class="option-credit-license" target="_blank" rel="noopener"></a> · WebP</p>
+      </details>
+      <button class="option-start primary" type="button">Начать прогулку</button>
+    </li>
+  </template>
+  <dialog id="district-picker" aria-labelledby="district-title">
+    <div class="district-heading">
+      <h2 id="district-title">Выбрать район</h2>
+      <form method="dialog"><button type="submit">Закрыть</button></form>
+    </div>
+    <p class="metadata">Выберите район и точку старта.</p>
+    <div id="district-choices" class="district-choices"></div>
+  </dialog>
+</body>
+</html>
