@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Что рядом? — прогулки по Москве</title>
-  <link rel="stylesheet" href="styles.css?v=7">
+  <link rel="stylesheet" href="styles.css?v=8">
   <script src="places.js?v=6" defer></script>
   <script src="walk-planner.js?v=5" defer></script>
-  <script src="app.js?v=7" defer></script>
+  <script src="app.js?v=8" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#sidebar">К местам и прогулкам</a>
@@ -135,7 +135,7 @@
           </div>
           <p class="metadata">Примерное время включает переходы от старта и осмотр всех остановок, включая последнюю. Обратная дорога в расчёт не входит.</p>
         </section>
-        <section class="panel planner-panel" aria-labelledby="walk-options-title">
+        <section class="panel planner-panel planner-results" aria-labelledby="walk-options-title">
           <h2 id="walk-options-title">Варианты прогулки</h2>
           <p id="planner-status" class="metadata" role="status"></p>
           <ul id="walk-options" class="walk-options" role="list"></ul>
@@ -167,15 +167,12 @@
     <li class="walk-option">
       <button class="option-preview" type="button" aria-pressed="false" aria-controls="map">
         <img class="option-image" alt="" loading="lazy" decoding="async">
-        <span class="option-info">
-          <strong class="option-title"></strong>
-          <span class="option-meta"></span>
-          <span class="option-admission"></span>
-          <span class="option-preview-text">Показать на карте</span>
-        </span>
+        <strong class="option-title"></strong>
+        <span class="option-preview-text">Показать на карте</span>
+        <span class="option-meta"></span>
       </button>
       <details class="option-stops">
-        <summary>Порядок остановок</summary>
+        <summary>Остановки</summary>
         <ol></ol>
         <p class="photo-credit option-credit">Фото · <a class="option-credit-source" target="_blank" rel="noopener"></a> · <a class="option-credit-license" target="_blank" rel="noopener"></a> · WebP</p>
       </details>

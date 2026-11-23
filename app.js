@@ -280,11 +280,13 @@ function createWalkOption(walk, cover) {
   }
   item.querySelector('.option-title').textContent = title;
   const count = walk.stops.length;
-  item.querySelector('.option-meta').textContent = '≈ ' + walk.minutes + ' мин · ' + count + (count === 5 ? ' мест' : ' места');
   const ticketCount = walk.stops.filter(place => place.free === false).length;
-  item.querySelector('.option-admission').textContent = ticketCount
-    ? 'Нужен билет · ' + ticketCount + (ticketCount === 1 ? ' место' : ticketCount < 5 ? ' места' : ' мест')
-    : walk.stops.every(place => place.free === true) ? 'Бесплатно' : 'Условия входа уточнить';
+  let admission = 'условия входа уточнить';
+  if (ticketCount === count) admission = 'по билету';
+  else if (ticketCount > 0) admission = ticketCount + ' по билету';
+  else if (walk.stops.every(place => place.free === true)) admission = 'бесплатно';
+  item.querySelector('.option-meta').textContent =
+    '≈ ' + walk.minutes + ' мин · ' + count + (count === 5 ? ' мест' : ' места') + ' · ' + admission;
   const list = item.querySelector('ol');
   for (const place of walk.stops) {
     const entry = document.createElement('li');
@@ -564,6 +566,20 @@ async function addBasemap() {
     const style = await response.json();
     // Place names, road labels and third-party POI icons are all symbol layers.
     style.layers = style.layers.filter(layer => layer.type !== 'symbol');
+    const contrastPaint = {
+      building: { 'fill-color': '#dce3dd', 'fill-outline-color': '#a4b0a6' },
+      highway_path: { 'line-color': '#aab7ad', 'line-opacity': 1 },
+      highway_minor: { 'line-color': ['match', ['get', 'class'], ['service', 'track'], '#bbc6bd', '#8d9d91'] },
+      highway_major_casing: { 'line-color': '#87968b' },
+      highway_major_subtle: { 'line-color': '#9ba99e' },
+      highway_motorway_casing: { 'line-color': '#87968b' },
+      highway_motorway_bridge_casing: { 'line-color': '#87968b' },
+    };
+    for (const layer of style.layers) {
+      if (Object.hasOwn(contrastPaint, layer.id)) {
+        layer.paint = { ...layer.paint, ...contrastPaint[layer.id] };
+      }
+    }
     delete style.sprite;
     delete style.glyphs;
     const layer = L.maplibreGL({ style }).addTo(map);
