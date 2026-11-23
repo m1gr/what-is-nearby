@@ -67,6 +67,17 @@ h1 { font-size: clamp(1.15rem, 1rem + .7vw, 1.55rem); line-height: 1.1; letter-s
   display: grid; grid-template-columns: minmax(0, 1fr) clamp(21rem, 32vw, 27rem);
   gap: 1.15rem; max-inline-size: 92rem; margin-inline: auto; padding: 1.15rem 1.25rem;
 }
+.walk-intro {
+  grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center; gap: .7rem 1rem; padding: .95rem 1rem;
+}
+.walk-intro h2 { font-size: clamp(1.25rem, 1.1rem + .6vw, 1.6rem); }
+.walk-intro p { margin-block-start: .25rem; color: var(--quiet); }
+.walk-intro-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.walk-intro .walk-resume {
+  grid-column: 1 / -1; margin: 0; padding: .5rem .7rem; border-radius: .65rem;
+  background: var(--mint); color: var(--green-dark); font-size: .9rem;
+}
 .map-panel {
   position: sticky; inset-block-start: 1rem; align-self: start; min-width: 0;
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
@@ -273,6 +284,8 @@ progress::-moz-progress-bar { background: var(--green); }
   #map-preview-start { padding-inline: .55rem; font-size: .84rem; }
 }
 @media (max-width: 540px) {
+  .walk-intro { grid-template-columns: minmax(0, 1fr); }
+  .walk-intro-actions { display: grid; }
   .map-header { display: grid; padding: .75rem; }
   .map-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .map-tools .primary { grid-column: 1 / -1; }

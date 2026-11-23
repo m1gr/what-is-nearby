@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Что рядом? — прогулки по Москве</title>
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=7">
   <script src="places.js?v=5" defer></script>
   <script src="walk-planner.js?v=5" defer></script>
-  <script src="app.js?v=5" defer></script>
+  <script src="app.js?v=6" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#sidebar">К местам и прогулкам</a>
@@ -21,6 +21,17 @@
   </header>
   <noscript><p class="noscript-message">Включите JavaScript, чтобы открыть места, карту и подбор прогулки.</p></noscript>
   <main class="workspace">
+    <section class="walk-intro panel" aria-labelledby="walk-intro-title">
+      <div>
+        <h2 id="walk-intro-title">Что успеете посмотреть?</h2>
+        <p>Выберите время и условия входа. Сервис подберёт пешую прогулку от вашей точки старта.</p>
+      </div>
+      <div class="walk-intro-actions">
+        <button id="plan-walk" class="primary" type="button" aria-controls="planner-view">Подобрать прогулку</button>
+        <button id="resume-walk" type="button" aria-controls="walk-view" aria-describedby="resume-status" hidden>Продолжить прогулку</button>
+      </div>
+      <p id="resume-status" class="walk-resume" hidden></p>
+    </section>
     <section class="map-panel" id="map-panel" aria-label="Карта · Арбат">
       <div class="map-header">
         <div class="map-heading">
@@ -101,13 +112,13 @@
       </div>
       <div id="planner-view" class="sidebar-view" role="tabpanel" aria-labelledby="planner-tab" hidden>
         <section class="panel planner-panel" aria-labelledby="planner-title">
-          <h2 id="planner-title">Подбор прогулки</h2>
+          <h2 id="planner-title" tabindex="-1">Подбор прогулки</h2>
           <div class="planner-fields">
             <label for="walk-time">Сколько есть времени
               <select id="walk-time">
                 <option value="15">15 минут</option>
-                <option value="30">30 минут</option>
-                <option value="45" selected>45 минут</option>
+                <option value="30" selected>30 минут</option>
+                <option value="45">45 минут</option>
                 <option value="60">1 час</option>
                 <option value="90">1 час 30 минут</option>
                 <option value="120">2 часа</option>
@@ -122,7 +133,7 @@
               </select>
             </label>
           </div>
-          <p class="metadata">Время на дорогу и осмотр приблизительное. Часы работы и сеансы уточняйте по ссылкам в карточках.</p>
+          <p class="metadata">Примерное время включает переходы от старта и осмотр всех остановок, включая последнюю. Обратная дорога в расчёт не входит.</p>
         </section>
         <section class="panel planner-panel" aria-labelledby="walk-options-title">
           <h2 id="walk-options-title">Варианты прогулки</h2>
@@ -164,7 +175,7 @@
         </span>
       </button>
       <details class="option-stops">
-        <summary>Все остановки</summary>
+        <summary>Порядок остановок</summary>
         <ol></ol>
         <p class="photo-credit option-credit">Фото · <a class="option-credit-source" target="_blank" rel="noopener"></a> · <a class="option-credit-license" target="_blank" rel="noopener"></a> · WebP</p>
       </details>

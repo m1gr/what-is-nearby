@@ -4,6 +4,7 @@ const districtStorageKey = 'what-is-nearby:district:v1';
 const searchRadius = 1000;
 const sidebarViews = ['explore', 'planner', 'walk'];
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const compactLayout = window.matchMedia('(max-width: 820px)');
 const markerDrawings = {
   'pushkin-monument': '<circle cx="8.5" cy="7" r="2.4"/><circle cx="15.5" cy="7" r="2.4"/><path d="M4 17v-1.5a4.5 4.5 0 0 1 9 0V17m0-4a4 4 0 0 1 7 2.5V17M3 18h18v2H3z"/>',
   okudzhava: '<path d="m13 10 5.7-5.7m-2-1.1 4.1 4.1m-3.1-5 4.1 4.1M11 10c-2-1-4 .3-4.3 2.2-.2 1-1.3 1-2.1 1.8a4 4 0 0 0 5.7 5.7c.8-.8.8-1.9 1.8-2.1 1.9-.3 3.2-2.3 2.2-4.3z"/><circle cx="9.7" cy="14.5" r="1"/>',
@@ -25,6 +26,7 @@ const elements = Object.fromEntries([
   'map', 'map-panel', 'city-label', 'manual', 'locate', 'choose-district', 'district-picker', 'district-choices',
   'location-status', 'basemap-status', 'walk-cover-image', 'cover-credit', 'cover-photo-source', 'cover-photo-license',
   'walk-stops', 'walk-status', 'walk-title', 'walk-kicker', 'explore-tab', 'planner-tab', 'explore-view', 'planner-view',
+  'plan-walk', 'planner-title', 'resume-walk', 'resume-status',
   'walk-progress', 'award', 'place-card', 'place-title', 'place-meta', 'place-address',
   'place-description', 'place-entry', 'place-source', 'visit', 'free-only', 'nearby-list', 'empty',
   'place-photo', 'place-image', 'place-photo-credit', 'place-photo-source', 'place-photo-license',
@@ -106,6 +108,10 @@ function walkReferencePoint() {
 }
 
 function nextWalkPlace() {
+  if (activeWalk.minutes) {
+    const nextStop = activeWalk.stops.find(id => !visits.has(id));
+    return placesById.get(nextStop);
+  }
   const from = walkReferencePoint();
   let next;
   let nearest = Infinity;
@@ -292,7 +298,7 @@ function createWalkOption(walk, cover) {
     }
     setWalkPreview(walk, title, preview);
     framePoints([position, ...walk.stops.map(place => place.point)]);
-    if (window.matchMedia('(max-width: 750px)').matches) {
+    if (compactLayout.matches) {
       elements['map-preview-start'].focus({ preventScroll: true });
       elements['map-panel'].scrollIntoView({ block: 'start' });
     }
@@ -384,7 +390,14 @@ function openWalkScreen() {
   setSidebarView('walk');
   const title = elements['session-title'];
   title.focus({ preventScroll: true });
-  title.scrollIntoView({ block: window.matchMedia('(max-width: 750px)').matches ? 'start' : 'nearest' });
+  title.scrollIntoView({ block: compactLayout.matches ? 'start' : 'nearest' });
+}
+
+function openPlanner() {
+  setSidebarView('planner');
+  const title = elements['planner-title'];
+  title.focus({ preventScroll: true });
+  title.scrollIntoView({ block: compactLayout.matches ? 'start' : 'nearest' });
 }
 
 function render() {
@@ -397,6 +410,11 @@ function render() {
   elements['session-title'].textContent = title;
   elements['walk-kicker'].textContent = minutes ? 'Подобранная прогулка · ≈ ' + minutes + ' мин' : 'Готовая прогулка';
   const progress = done + ' из ' + stops.length + ' мест';
+  const showResume = Boolean(minutes) || done > 0;
+  elements['resume-walk'].hidden = !showResume;
+  elements['resume-walk'].textContent = completed ? 'Открыть итоги прогулки' : 'Продолжить прогулку';
+  elements['resume-status'].hidden = !showResume;
+  elements['resume-status'].textContent = title + ' · ' + progress;
   for (const view of ['walk', 'session']) {
     const status = elements[view + '-status'];
     if (status.textContent !== progress) status.textContent = progress;
@@ -710,11 +728,10 @@ for (const [index, view] of sidebarViews.entries()) {
 }
 elements['walk-time'].addEventListener('change', renderPlanner);
 elements['walk-admission'].addEventListener('change', renderPlanner);
+elements['plan-walk'].addEventListener('click', openPlanner);
+elements['resume-walk'].addEventListener('click', openWalkScreen);
 elements['open-walk'].addEventListener('click', openWalkScreen);
-elements['another-walk'].addEventListener('click', () => {
-  setSidebarView('planner');
-  elements['planner-tab'].focus();
-});
+elements['another-walk'].addEventListener('click', openPlanner);
 elements['map-preview-start'].addEventListener('click', () => {
   if (previewWalk) startWalk(previewWalk);
 });
