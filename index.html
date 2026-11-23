@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Что рядом? — прогулки по Москве</title>
-  <link rel="stylesheet" href="styles.css?v=8">
-  <script src="places.js?v=6" defer></script>
+  <link rel="stylesheet" href="styles.css?v=9">
+  <script src="places.js?v=7" defer></script>
   <script src="walk-planner.js?v=5" defer></script>
-  <script src="app.js?v=8" defer></script>
+  <script src="app.js?v=9" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#sidebar">К местам и прогулкам</a>
@@ -77,6 +77,22 @@
             <p id="place-meta" class="metadata"></p>
             <h2 id="place-title" tabindex="-1"></h2>
             <p id="place-address" class="metadata"></p>
+            <div id="place-audio-guide" class="audio-guide" hidden>
+              <div class="audio-actions">
+                <button id="audio-toggle" type="button" aria-controls="place-audio" aria-describedby="audio-duration">
+                  <span id="audio-icon" aria-hidden="true">▶</span>
+                  <span id="audio-label">Послушать историю</span>
+                </button>
+                <span id="audio-duration" class="metadata"></span>
+              </div>
+              <audio id="place-audio" preload="none"></audio>
+              <p id="audio-status" class="metadata" role="status"></p>
+              <details id="audio-transcript">
+                <summary>Текст рассказа</summary>
+                <p id="audio-text"></p>
+                <a id="audio-source" target="_blank" rel="noopener"></a>
+              </details>
+            </div>
             <figure id="place-photo" class="place-photo" hidden>
               <img id="place-image" alt="" decoding="async">
               <figcaption>

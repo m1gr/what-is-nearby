@@ -30,6 +30,8 @@ const elements = Object.fromEntries([
   'walk-progress', 'award', 'place-card', 'place-title', 'place-meta', 'place-address',
   'place-description', 'place-entry', 'place-source', 'visit', 'free-only', 'nearby-list', 'empty',
   'place-photo', 'place-image', 'place-photo-credit', 'place-photo-source', 'place-photo-license',
+  'place-audio-guide', 'place-audio', 'audio-toggle', 'audio-icon', 'audio-label', 'audio-duration',
+  'audio-status', 'audio-transcript', 'audio-text', 'audio-source',
   'walk-time', 'walk-admission', 'planner-status', 'walk-options', 'planner-places', 'planner-place-list',
   'map-preview', 'map-preview-title', 'map-preview-start', 'map-preview-close', 'walk-option-template',
   'walk-tab', 'walk-view', 'open-walk', 'another-walk', 'walk-place-slot', 'explore-place-slot',
@@ -48,6 +50,7 @@ let manualMode = false;
 let freeOnly = false;
 let sidebarView = 'explore';
 let previewWalk = null;
+let shownAudioGuide;
 const markers = new Map();
 const visits = readVisits();
 
@@ -254,6 +257,33 @@ function renderPlacePhoto(place) {
   elements['place-image'].src = 'photos/' + place.id + '.webp';
 }
 
+function updateAudioButton() {
+  const audio = elements['place-audio'];
+  const playing = !audio.paused && !audio.ended;
+  const canResume = audio.currentTime > 0 && !audio.ended;
+  elements['audio-icon'].textContent = playing ? '⏸' : '▶';
+  elements['audio-label'].textContent = playing ? 'Пауза' : canResume ? 'Продолжить историю' : 'Послушать историю';
+}
+
+function renderPlaceAudio(guide) {
+  if (shownAudioGuide === guide) return;
+  shownAudioGuide = guide;
+  const audio = elements['place-audio'];
+  audio.pause();
+  if (guide) audio.src = guide.src;
+  else audio.removeAttribute('src');
+  audio.load();
+  elements['place-audio-guide'].hidden = !guide;
+  elements['audio-status'].textContent = '';
+  elements['audio-transcript'].open = false;
+  updateAudioButton();
+  if (!guide) return;
+  elements['audio-duration'].textContent = guide.seconds + ' сек.';
+  elements['audio-text'].textContent = guide.text;
+  elements['audio-source'].textContent = guide.source.label;
+  elements['audio-source'].href = guide.source.url;
+}
+
 function admissionLabel(place) {
   if (place.free === true) return 'Бесплатно';
   if (place.free === false) return 'По билету';
@@ -427,6 +457,7 @@ function render() {
   elements['place-meta'].textContent = [selected.category, selected.year, distance]
     .filter(Boolean).join(' · ');
   elements['place-address'].textContent = selected.address;
+  renderPlaceAudio(sidebarView === 'planner' || (walking && completed) ? undefined : selected.audioGuide);
   renderPlacePhoto(selected);
   elements['place-description'].textContent = selected.description;
   elements['place-entry'].textContent = selected.entry;
@@ -778,6 +809,28 @@ elements.visit.addEventListener('click', () => {
 });
 elements['place-image'].addEventListener('error', () => {
   elements['place-photo'].hidden = true;
+});
+const placeAudio = elements['place-audio'];
+for (const event of ['play', 'pause', 'ended', 'emptied']) {
+  placeAudio.addEventListener(event, updateAudioButton);
+}
+elements['audio-toggle'].addEventListener('click', async () => {
+  const guide = shownAudioGuide;
+  if (!guide) return;
+  if (!placeAudio.paused && !placeAudio.ended) {
+    placeAudio.pause();
+    return;
+  }
+  elements['audio-status'].textContent = '';
+  if (placeAudio.error) placeAudio.load();
+  try {
+    await placeAudio.play();
+  } catch (error) {
+    if (shownAudioGuide === guide && error.name !== 'AbortError') {
+      elements['audio-status'].textContent = 'Не удалось воспроизвести запись. Можно открыть текст рассказа.';
+      updateAudioButton();
+    }
+  }
 });
 renderDistrict();
 showStatus('Старт · ' + district.starts[0].label);

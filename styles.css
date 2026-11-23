@@ -243,6 +243,16 @@ progress::-moz-progress-bar { background: var(--green); }
   object-fit: contain; background: var(--soft); border-radius: .85rem;
 }
 .place-photo figcaption { margin-top: .25rem; }
+.audio-guide {
+  display: grid; gap: .35rem; padding: .6rem .75rem;
+  border-radius: .75rem; background: var(--soft);
+}
+.audio-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .7rem; }
+#audio-toggle { color: var(--green-dark); text-align: start; }
+#audio-duration { font-variant-numeric: tabular-nums; }
+#audio-transcript { min-inline-size: 0; font-size: .9rem; }
+#audio-transcript summary { min-block-size: 2.75rem; padding-block: .65rem; cursor: pointer; }
+#audio-text { margin-block: 0 .6rem; white-space: pre-line; }
 .metadata { color: var(--quiet); font-size: .9rem; }
 .entry { padding: .55rem .7rem; border-radius: .65rem; background: var(--soft); font-size: .9rem; font-weight: 600; }
 .card-actions { justify-content: start; gap: .9rem; margin-top: .25rem; }
