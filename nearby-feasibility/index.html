@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Что рядом? — проверка карты</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous" defer></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 1rem system-ui, sans-serif; background: #eef3f7; color: #19314a; }
+    main { width: min(100% - 2rem, 56rem); margin: 1.5rem auto; }
+    h1 { margin: 0; }
+    h2 { margin: 0 0 .4rem; font-size: 1.2rem; }
+    p { margin: .45rem 0; }
+    .actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 .5rem; }
+    button { min-height: 2.65rem; padding: .5rem .75rem; font: inherit; border: 1px solid #a9bad0;
+      border-radius: .55rem; background: white; color: inherit; cursor: pointer; }
+    button.primary { background: #1857a3; color: white; border-color: #1857a3; }
+    button:disabled { opacity: .65; cursor: default; }
+    #map { height: clamp(18rem, 52vh, 28rem); border-radius: .85rem; background: #dbe6f2; }
+    #status, #coordinates { color: #486179; font-size: .9rem; }
+    #file-notice { padding: .8rem 1rem; background: white; border: 1px solid #a9bad0; border-radius: .55rem; }
+    .panel { background: white; padding: 1rem; border-radius: .85rem; margin-top: .75rem; }
+    #places { padding-left: 1.3rem; margin: .4rem 0 0; }
+    #places li { margin: .3rem 0; }
+    #places button { min-height: 2.25rem; padding: .25rem .6rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Что рядом?</h1>
+    <p>Проверка карты на учебных точках. Синий кружок показывает вашу позицию.</p>
+    <p id="file-notice" hidden>Чтобы загрузить фон карты, <a href="http://127.0.0.1:8502/">откройте демо через локальный сервер</a>.</p>
+    <div class="actions">
+      <button id="demo" class="primary">Следующая точка демо</button>
+      <button id="gps">Моя геопозиция</button>
+    </div>
+    <p id="status" role="status">Для ручного выбора позиции нажмите на карту.</p>
+    <p id="coordinates"></p>
+    <div id="map" aria-label="Карта мест поблизости"></div>
+    <section class="panel" aria-labelledby="place-title">
+      <h2 id="place-title"></h2>
+      <p id="place-description"></p>
+      <p id="distance"></p>
+      <button id="visit" class="primary">Я здесь был</button>
+    </section>
+    <section class="panel">
+      <h2>Прогулка на три места</h2>
+      <p id="progress" role="status"></p>
+      <ul id="places"></ul>
+    </section>
+  </main>
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      const openedAsFile = window.location.protocol === 'file:';
+      document.querySelector('#file-notice').hidden = !openedAsFile;
+      const status = document.querySelector('#status');
+      if (!window.L) {
+        status.textContent = 'Не удалось загрузить Leaflet. Для карты нужно соединение с CDN.';
+        return;
+      }
+
+      const nextPositions = [[55.7522, 37.6235], [55.7551, 37.6176], [55.7517, 37.6125]];
+      const places = [
+        { id: 'square', name: 'Учебная площадь', description: 'Открытая площадь. Условие демо — вход свободный.', point: [55.7526, 37.6221] },
+        { id: 'park', name: 'Учебный сквер', description: 'Небольшой сквер. Условие демо — вход свободный.', point: [55.7549, 37.6177] },
+        { id: 'museum', name: 'Учебный музей', description: 'Музей. Условие демо — билет 300 ₽.', point: [55.7519, 37.6124] },
+      ];
+      const storageKey = 'what-is-nearby:feasibility:visits';
+      const coordinates = document.querySelector('#coordinates');
+      const visitButton = document.querySelector('#visit');
+      const list = document.querySelector('#places');
+      let position = L.latLng(nextPositions[0]);
+      let demoIndex = 0;
+      let watchId = null;
+      let selected = places[0];
+      let visited;
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
+        visited = new Set(Array.isArray(saved) ? saved : []);
+      } catch {
+        visited = new Set();
+      }
+
+      const map = L.map('map').setView(position, 15);
+      if (!openedAsFile) {
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+        }).addTo(map);
+      }
+      const userMarker = L.circleMarker(position, {
+        radius: 9, color: 'white', weight: 3, fillColor: '#1857a3', fillOpacity: 1, interactive: false,
+      }).addTo(map);
+      const markers = new Map(places.map(place => {
+        const marker = L.circleMarker(place.point, { radius: 7, weight: 2, fillOpacity: 1, bubblingMouseEvents: false });
+        marker.addTo(map).bindTooltip(place.name).on('click', () => selectPlace(place));
+        return [place.id, marker];
+      }));
+
+      function selectPlace(place) {
+        selected = place;
+        render();
+      }
+
+      function render() {
+        const sorted = places.map(place => ({ place, meters: position.distanceTo(place.point) }));
+        sorted.sort((first, second) => first.meters - second.meters);
+        const current = sorted.find(item => item.place.id === selected.id);
+        coordinates.textContent = `Позиция ${position.lat.toFixed(4)}, ${position.lng.toFixed(4)}`;
+        document.querySelector('#place-title').textContent = selected.name;
+        document.querySelector('#place-description').textContent = selected.description;
+        document.querySelector('#distance').textContent = `${Math.round(current.meters)} м по прямой`;
+        visitButton.disabled = visited.has(selected.id);
+        document.querySelector('#progress').textContent = visited.size === places.length
+          ? 'Достижение открыто · 3 из 3 мест' : `Посещено ${visited.size} из 3 мест`;
+        list.replaceChildren();
+        for (const { place, meters } of sorted) {
+          const done = visited.has(place.id);
+          markers.get(place.id).setStyle({ color: done ? '#087a5c' : '#b1431b' });
+          const item = document.createElement('li');
+          const button = document.createElement('button');
+          button.textContent = `${place.name} · ${Math.round(meters)} м${done ? ' · посещено' : ''}`;
+          button.addEventListener('click', () => selectPlace(place));
+          item.append(button);
+          list.append(item);
+        }
+      }
+
+      function updatePosition(point, message, center = false) {
+        position = L.latLng(point);
+        userMarker.setLatLng(position);
+        if (center) map.panTo(position, { animate: false });
+        status.textContent = message;
+        render();
+      }
+
+      function stopWatching() {
+        if (watchId === null) return;
+        navigator.geolocation.clearWatch(watchId);
+        watchId = null;
+      }
+
+      document.querySelector('#demo').addEventListener('click', () => {
+        stopWatching();
+        demoIndex = (demoIndex + 1) % nextPositions.length;
+        updatePosition(nextPositions[demoIndex], 'Демонстрационная позиция.', true);
+      });
+      document.querySelector('#gps').addEventListener('click', () => {
+        if (!window.isSecureContext || !navigator.geolocation) {
+          status.textContent = 'Геолокация недоступна. Укажите точку на карте или включите демо.';
+          return;
+        }
+        stopWatching();
+        status.textContent = 'Ожидаем разрешение и координаты телефона…';
+        let firstUpdate = true;
+        watchId = navigator.geolocation.watchPosition(({ coords }) => {
+          updatePosition([coords.latitude, coords.longitude], 'Позиция обновлена браузером.', firstUpdate);
+          firstUpdate = false;
+        }, () => {
+          status.textContent = 'Позиция недоступна. Укажите точку на карте или включите демо.';
+        }, { enableHighAccuracy: true, timeout: 12000 });
+      });
+      window.addEventListener('pagehide', stopWatching);
+      map.on('click', event => {
+        stopWatching();
+        updatePosition(event.latlng, 'Позиция указана вручную.');
+      });
+      visitButton.addEventListener('click', () => {
+        visited.add(selected.id);
+        try {
+          localStorage.setItem(storageKey, JSON.stringify([...visited]));
+        } catch {
+          status.textContent = 'Браузер не сохранил посещение после перезагрузки.';
+        }
+        render();
+        document.querySelector('#progress').scrollIntoView({ block: 'nearest' });
+      });
+      render();
+    });
+  </script>
+</body>
+</html>
